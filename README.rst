@@ -410,26 +410,29 @@ Scraping the local edition of any news site
 
 News sites don't serve everyone the same page. Front pages are localized by country, some stories are geo-restricted, and EU visitors often get a consent wall before they ever see an article. If your scraper always runs from one server, that server's edition is the only one you'll ever collect.
 
-`Decodo`_ lets you pick where every request comes from — residential IPs in 195+ locations, targetable by country, state, city, ZIP code, or ASN — so newspaper3k gets exactly the page a local reader would. Generate a proxy string per location in the Decodo dashboard (*Residential → Proxy setup*), then give each edition its own ``config``:
+The fix is to send each crawl out from the country whose edition you want. With `Byteful <https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=newspaper_github_sponsorship>`__ the location lives in the proxy username: add ``_c_`` and a country code, and the request leaves from a residential IP in that country (195+ to choose from). One set of credentials covers every edition, so switching countries is just a string change:
 
 .. code-block:: python
 
     import newspaper
     from newspaper import Config
 
-    # one proxy string per location, generated in the Decodo dashboard
-    EDITIONS = {
-        'us': 'http://US_USERNAME:PASSWORD@gate.decodo.com:7000',
-        'gb': 'http://GB_USERNAME:PASSWORD@gate.decodo.com:7000',
-        'de': 'http://DE_USERNAME:PASSWORD@gate.decodo.com:7000',
-    }
+    # credentials from your Byteful dashboard
+    USERNAME = 'your_proxy_user_id'
+    PASSWORD = 'your_password'
+    GATEWAY = 'residential.byteful.com:8000'
 
-    for country, proxy in EDITIONS.items():
+    def edition_config(country):
+        # _c_<country code> routes requests through a residential IP in that country
+        proxy = f'http://{USERNAME}_c_{country}:{PASSWORD}@{GATEWAY}'
         config = Config()
         config.proxies = {'http': proxy, 'https': proxy}
         config.request_timeout = 20
+        return config
 
-        paper = newspaper.build('https://www.bbc.com', config=config, memoize_articles=False)
+    for country in ('us', 'gb', 'de'):
+        paper = newspaper.build('https://www.bbc.com', config=edition_config(country),
+                                memoize_articles=False)
         print(f'[{country}] {paper.size()} articles')
 
         for article in paper.articles[:5]:
@@ -437,15 +440,31 @@ News sites don't serve everyone the same page. Front pages are localized by coun
             article.parse()
             print('   ', article.title)
 
-``newspaper.build()`` hits the homepage, category pages, and feeds before a single article downloads. If a site sets cookies or consent state on that first visit, choose a sticky session when generating the proxy string: Decodo holds the same IP for up to 30 minutes, so the whole crawl looks like one reader browsing rather than a new stranger on every request.
+Need a city's edition rather than a country's? Extend the suffix, e.g. ``_c_gb_city_london``.
 
-Get credentials and a 3-day, 100MB trial at `decodo.com <https://visit.decodo.com/DWGVM2>`_.
+``newspaper.build()`` hits the homepage, category pages, and feeds before a single article downloads. If a site sets cookies or consent state on that first visit, pin the crawl to one IP by adding a session ID to the username, plus how long to hold it (anywhere from 1 minute to 24 hours). The whole crawl then looks like one reader browsing rather than a new stranger on every request:
 
-.. _`Decodo`: https://visit.decodo.com/DWGVM2
+.. code-block:: python
+
+    proxy = f'http://{USERNAME}_c_gb_s_bbcuk1_ttl_30m:{PASSWORD}@{GATEWAY}'
+
+Byteful supplies ethical residential, mobile, ISP, and datacenter proxies. Get credentials at `byteful.com <https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=newspaper_github_sponsorship>`_, and use code ``NEWSPAPER10`` for 10% off residential proxies.
 
 
 Interested in scraping APIs & proxies?
 ======================================
+
+Ethical proxies for scraping and AI automation
+----------------------------------------------
+
+.. image:: https://raw.githubusercontent.com/codelucas/newspaper/master/docs/_static/sponsors/byteful_wide.png
+        :target: https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=newspaper_github_sponsorship
+        :alt: Byteful — ethical residential, mobile, ISP, and datacenter proxies. Use code NEWSPAPER10 for 10% off.
+
+`Byteful`_ supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools. Use code ``NEWSPAPER10``: 10% off residential proxies.
+
+.. _`Byteful`: https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=newspaper_github_sponsorship
+
 
 Scrape every news site the way local readers see it
 ---------------------------------------------------
