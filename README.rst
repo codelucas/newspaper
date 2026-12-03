@@ -470,12 +470,12 @@ Scrape every news site the way local readers see it
 ---------------------------------------------------
 
 .. image:: https://github.com/user-attachments/assets/0bbe6359-7b5b-4a7f-9ace-c6034ecac572
-        :target: https://visit.decodo.com/DWGVM2
+        :target: https://decodo.com/deals/residential-offer?utm_medium=affiliate&utm_source=Lucas+Ou-yang&promoter_id=15854266&fpr=7821149
         :alt: Decodo — residential proxies with exact location targeting across 195+ locations.
 
 `Try Decodo`_ — run high-volume automated requests through reliable residential IPs in 195+ locations. Get exact location data on demand, down to the country, city, ZIP code, or ASN, with unbroken connection stability and total request privacy. 115M+ ethically-sourced IPs, 99.99% uptime, unlimited concurrent sessions, and your choice of rotating IPs or sticky sessions of up to 30 minutes. Start with a 3-day, 100MB trial.
 
-.. _`Try Decodo`: https://visit.decodo.com/DWGVM2
+.. _`Try Decodo`: https://decodo.com/deals/residential-offer?utm_medium=affiliate&utm_source=Lucas+Ou-yang&promoter_id=15854266&fpr=7821149
 
 
 Power your scraping and automation at real-world scale
