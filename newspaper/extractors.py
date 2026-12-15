@@ -402,6 +402,38 @@ class ContentExtractor(object):
         titles that differ only in punctuation, spacing or case"""
         return re.sub(r'\W+', '', text or '').casefold()
 
+    def _h1_matching_og_title(self, doc, h1_texts, title, og_title,
+                              site_name):
+        """Return the h1 that equals og:title, or ''.
+
+        Two signals the page controls agree on the headline, so it is used
+        whatever its length. It must be a part of <title>, not all of it,
+        and must not be the site's own name: not og:site_name, and not the
+        domain of og:url or the canonical link (a logo h1 such as
+        "TechSchool" on techschool.dev).
+        """
+        og_key = self._comparable(og_title)
+        if not og_key or og_key == self._comparable(title) or \
+                og_key not in self._comparable(title) or \
+                og_key == self._comparable(site_name):
+            return ''
+        page_url = (
+            self.get_meta_content(doc, 'meta[property="og:url"]') or
+            self.get_meta_content(doc, 'meta[name="og:url"]') or '')
+        if not page_url:
+            links = self.parser.getElementsByTag(doc, tag='link',
+                                                 attr='rel',
+                                                 value='canonical')
+            if links:
+                page_url = self.parser.getAttribute(links[0], 'href') or ''
+        if og_key in self._comparable(urlparse(page_url).netloc):
+            return ''
+        for text in h1_texts:
+            text = ' '.join(text.split())
+            if self._comparable(text) == og_key:
+                return text
+        return ''
+
     def _strip_title_affixes(self, title, site_name, h1):
         """Drop the site name, section or author that pages put before or
         after the headline in <title>, when the page itself says which part
@@ -536,6 +568,11 @@ class ContentExtractor(object):
             # discard too short texts
             if len(title_text_h1.split(' ')) <= 2:
                 title_text_h1 = ''
+        # a short h1 is still the headline when og:title says the same
+        # ("Agent Glossary - User Prompt" with og:title and h1 "User Prompt")
+        if not title_text_h1:
+            title_text_h1 = self._h1_matching_og_title(
+                doc, title_text_h1_list, title_text, title_text_fb, site_name)
 
         # create filtered versions of title_text, title_text_h1, title_text_fb
         # for finer comparison

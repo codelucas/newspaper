@@ -503,6 +503,30 @@ class ContentExtractorTestCase(unittest.TestCase):
         html = self._page(title, h1='Some other heading on the page')
         self.assertEqual(self._get_title(html), title)
 
+    def test_get_title_uses_short_h1_that_matches_og_title(self):
+        # section before the headline; h1 and og:title both name it
+        html = ('<html><head><title>Agent Glossary - User Prompt</title>'
+                '<meta property="og:title" content="User Prompt">'
+                '<meta property="og:site_name" content="Miodrag Vilotijević">'
+                '<meta property="og:url" content="https://miodragvilotijevic.'
+                'com/agent-glossary/user-prompt"></head><body>'
+                '<h1>Miodrag<br/>Vilotijević</h1><h1>User Prompt</h1>'
+                '</body></html>')
+        self.assertEqual(self._get_title(html), 'User Prompt')
+
+    def test_get_title_ignores_og_title_h1_that_is_the_domain(self):
+        # a logo h1 and og:title that are just the brand
+        html = ('<html><head><title>Learn Elixir - TechSchool</title>'
+                '<meta property="og:title" content="TechSchool">'
+                '<meta property="og:url" content="https://techschool.dev/en">'
+                '</head><body><h1>TechSchool</h1></body></html>')
+        self.assertEqual(self._get_title(html), 'Learn Elixir')
+
+    def test_get_title_ignores_og_title_h1_that_is_the_site_name(self):
+        html = self._page('Learn Elixir - Tech School', h1='Tech School',
+                          site_name='Tech School', og_title='Tech School')
+        self.assertEqual(self._get_title(html), 'Learn Elixir')
+
     def test_get_title_fixtures_with_site_suffix(self):
         cases = {
             'flavorwire.com1.html':
