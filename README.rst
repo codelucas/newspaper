@@ -454,6 +454,20 @@ Byteful supplies ethical residential, mobile, ISP, and datacenter proxies. Get c
 Interested in scraping APIs & proxies?
 ======================================
 
+Power Your Projects with Global Proxies!
+----------------------------------------
+
+.. image:: https://github.com/user-attachments/assets/f1f6f0bf-d23e-4061-bac7-9440b2d5688a
+        :target: https://bit.ly/3XwKbrf
+        :alt: GloryCloud – Reliable Global Proxies & Powerful Web Scraping APIs. Start Scaling Your Projects Today!
+
+Looking for reliable proxies for web scraping, data collection, or automation? GloryCloud offers high-performance residential and datacenter proxies, along with powerful scraping APIs, to help you access data seamlessly and scale your projects with ease.
+
+`Get Started with GloryCloud →`_
+
+.. _`Get Started with GloryCloud →`: https://bit.ly/3XwKbrf
+
+
 Ethical proxies for scraping and AI automation
 ----------------------------------------------
 
